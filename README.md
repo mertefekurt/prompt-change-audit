@@ -1,44 +1,36 @@
 # Prompt Change Audit
 
+> A small command-line review pass for prompt operations.
+
 ![Prompt Change Audit cover](assets/readme-cover.svg)
 
-> Review prompt change logs for eval, owner, and rollback evidence
+Review prompt change logs for eval, owner, and rollback evidence. The idea is simple: give Prompt Change Audit the local file or fixture, get a readable result, and decide what needs attention before the next handoff.
 
-![stack](https://img.shields.io/badge/stack-Python-b45309?style=flat-square) ![python](https://img.shields.io/badge/python-3.11-be185d?style=flat-square) ![license](https://img.shields.io/badge/license-MIT-4b5563?style=flat-square) ![ci](https://img.shields.io/badge/ci-GitHub%20Actions-2563eb?style=flat-square)
+## Signals in plain English
 
-## At a glance
+- `missing-eval` (high): prompt change lacks eval evidence. Fix: Attach eval run or regression summary..
+- `unknown-owner` (medium): prompt owner is missing. Fix: Assign an owner for production prompt behavior..
+- `missing-rollback` (low): rollback path is missing. Fix: Record previous prompt version or revert command..
 
-| Area | Detail |
-| --- | --- |
-| Focus | prompt operations |
-| Command | `prompt-change-audit` |
-| Formats | text, JSON, JSONL, CSV |
-| Output | Markdown table or JSON |
+## Input and report
 
-## What it checks
+The reader accepts text, JSON, JSONL, or CSV. The default report is readable in a terminal or pull request; `--json` keeps the same findings available to automation.
 
-| Rule | Severity | What it catches |
-| --- | --- | --- |
-| `missing-eval` | high | prompt change lacks eval evidence |
-| `unknown-owner` | medium | prompt owner is missing |
-| `missing-rollback` | low | rollback path is missing |
-
-## Try it locally
+## Demo
 
 ```bash
+git clone https://github.com/mertefekurt/prompt-change-audit.git
+cd prompt-change-audit
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -e ".[dev]"
 prompt-change-audit examples/sample.txt
-prompt-change-audit examples/sample.txt --json --fail-on medium
+prompt-change-audit examples/sample.txt --json
 ```
 
-## Notes from the code
-
-`rules.py` keeps the project policy explicit, while `core.py` handles parsing and report rendering. The CLI stays thin on purpose so the checks are easy to test.
-
-## Verify
+## Sanity checks
 
 ```bash
-python -m pip install -e ".[dev]"
 ruff check .
 pytest
 python -m prompt_change_audit --help
