@@ -1,16 +1,29 @@
-# prompt-change-audit
+# Prompt Change Audit
 
-**Spec Sheet.** Review prompt change logs for eval, owner, and rollback evidence.
+![Prompt Change Audit cover](assets/readme-cover.svg)
 
-## Purpose
+> Review prompt change logs for eval, owner, and rollback evidence
 
-Prompt changes are production changes. This CLI checks whether prompt edits include eval evidence and rollback notes.
+![stack](https://img.shields.io/badge/stack-Python-b45309?style=flat-square) ![python](https://img.shields.io/badge/python-3.11-be185d?style=flat-square) ![license](https://img.shields.io/badge/license-MIT-4b5563?style=flat-square) ![ci](https://img.shields.io/badge/ci-GitHub%20Actions-2563eb?style=flat-square)
 
-## Supported Inputs
+## At a glance
 
-`prompt-change-audit` accepts prompt changelog, pull request text, or release note in text, JSON, JSONL, or CSV form.
+| Area | Detail |
+| --- | --- |
+| Focus | prompt operations |
+| Command | `prompt-change-audit` |
+| Formats | text, JSON, JSONL, CSV |
+| Output | Markdown table or JSON |
 
-## Options
+## What it checks
+
+| Rule | Severity | What it catches |
+| --- | --- | --- |
+| `missing-eval` | high | prompt change lacks eval evidence |
+| `unknown-owner` | medium | prompt owner is missing |
+| `missing-rollback` | low | rollback path is missing |
+
+## Try it locally
 
 ```bash
 python -m pip install -e ".[dev]"
@@ -18,30 +31,15 @@ prompt-change-audit examples/sample.txt
 prompt-change-audit examples/sample.txt --json --fail-on medium
 ```
 
-## Example Finding
+## Notes from the code
 
-| Rule | Severity | Meaning |
-|---|---:|---|
-| `missing-eval` | high | prompt change lacks eval evidence |
-| `unknown-owner` | medium | prompt owner is missing |
-| `missing-rollback` | low | rollback path is missing |
+`rules.py` keeps the project policy explicit, while `core.py` handles parsing and report rendering. The CLI stays thin on purpose so the checks are easy to test.
 
-## Contributing
+## Verify
 
 ```bash
+python -m pip install -e ".[dev]"
 ruff check .
 pytest
 python -m prompt_change_audit --help
 ```
-
-License: MIT
-
-### Example Input
-
-```text
-changed system prompt eval missing owner unknown rollback none
-```
-
-### Architecture
-
-`cli.py` reads files, `core.py` evaluates records, and `rules.py` keeps the prompt-change-audit policy surface explicit.
